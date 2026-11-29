@@ -39,12 +39,12 @@ export function jalaaliDateLabel(iso: string): string {
   return jalaali ? formatJalaaliDate(jalaali) : iso
 }
 
-/** مثلاً «شنبه ۱۴۰۵/۰۷/۲۰» - روز هفته از تاریخ میلادی ISO محاسبه می‌شود. */
+/** مثلاً «شنبه ۱۴۰۵/۰۷/۲۰» - روز هفته از تاریخ میلادی ISO با UTC محاسبه می‌شود. */
 export function eventDateLabel(iso: string): string {
   if (!iso) return ''
   const [year, month, day] = iso.split('-').map(Number)
   if (!year || !month || !day) return jalaaliDateLabel(iso)
-  const weekday = WEEKDAY_BY_JS_DAY[new Date(year, month - 1, day).getDay()]
+  const weekday = WEEKDAY_BY_JS_DAY[new Date(Date.UTC(year, month - 1, day)).getUTCDay()]
   return `${weekday} ${jalaaliDateLabel(iso)}`
 }
 

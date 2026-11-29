@@ -142,6 +142,13 @@ export function formatJalaaliDate(date: JalaaliDate): string {
   return `${date.jy}/${pad2(date.jm)}/${pad2(date.jd)}`
 }
 
+/** شاخص روز هفته در تقویم ایرانی (۰ = شنبه تا ۶ = جمعه) */
+export function jalaaliWeekdayIndex(jy: number, jm: number, jd: number): number {
+  const { gy, gm, gd } = toGregorian(jy, jm, jd)
+  const jsDay = new Date(Date.UTC(gy, gm - 1, gd)).getUTCDay()
+  return (jsDay + 1) % 7
+}
+
 export function todayJalaali(): JalaaliDate {
   const now = new Date()
   return toJalaali(now.getFullYear(), now.getMonth() + 1, now.getDate())
