@@ -589,9 +589,27 @@ export type InvitationAudience =
   | "teachers"
   | "students"
   | "general";
-export type InvitationTheme = "classic" | "modern" | "festive";
+export type InvitationTheme =
+  | "classic"
+  | "modern"
+  | "festive"
+  | "floral-rose"
+  | "floral-spring"
+  | "floral-botanical"
+  | "tazhib"
+  | "royal-gold"
+  | "kids-joy";
+export type InvitationOrnament =
+  | "auto"
+  | "none"
+  | "flower-top"
+  | "flower-bottom"
+  | "flower-both"
+  | "flower-corners"
+  | "tazhib"
+  | "stars";
 export type InvitationStatus = "draft" | "sent" | "closed";
-export type InvitationPageLayout = "full" | "half";
+export type InvitationPageLayout = "full" | "half" | "quarter" | "sixth" | "eighth";
 export type RsvpStatus = "pending" | "attending" | "declined";
 
 export interface InvitationRecipient {
@@ -612,6 +630,7 @@ export interface Invitation {
   type: InvitationType;
   audience: InvitationAudience;
   theme: InvitationTheme;
+  ornament?: InvitationOrnament;
   status: InvitationStatus;
   body: string;
   agenda: string[];

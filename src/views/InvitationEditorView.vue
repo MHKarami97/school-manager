@@ -7,6 +7,10 @@ import { useElectionsStore } from '../stores/elections'
 import {
   INVITATION_AUDIENCES,
   INVITATION_AUDIENCE_LABELS,
+  INVITATION_ORNAMENTS,
+  INVITATION_ORNAMENT_LABELS,
+  INVITATION_PAGE_LAYOUTS,
+  INVITATION_PAGE_LAYOUT_MAP,
   INVITATION_PRESETS,
   INVITATION_STATUS_LABELS,
   INVITATION_THEMES,
@@ -17,7 +21,7 @@ import {
 } from '../config/invitation.config'
 import { LEVELS, gradeLabel } from '../config/levels.config'
 import { INVITATION_PLACEHOLDERS, todayIsoString } from '../utils/invitation-helpers'
-import { printPage } from '../utils/export'
+import { printWithPageSize } from '../utils/print-page'
 import AppHeader from '../components/layout/AppHeader.vue'
 import JalaliDatePicker from '../components/lessonPlan/JalaliDatePicker.vue'
 import InvitationCard from '../components/invitations/InvitationCard.vue'
@@ -40,7 +44,7 @@ onMounted(async () => {
   await Promise.all([invitationsStore.loadFromDb(), celebrationsStore.loadFromDb(), electionsStore.loadFromDb()])
   if (props.id) {
     const existing = invitationsStore.byId(props.id)
-    invitation.value = existing ? (JSON.parse(JSON.stringify(existing)) as Invitation) : null
+    invitation.value = existing ? ({ ornament: 'auto', ...JSON.parse(JSON.stringify(existing)) } as Invitation) : null
   } else {
     invitation.value = createEmptyInvitation()
   }
@@ -173,29 +177,30 @@ async function handleDelete(): Promise<void> {
 const printMode = ref<'generic' | 'personalized' | 'attendance'>('generic')
 const printLayout = ref<InvitationPageLayout>('full')
 const isPrinting = ref(false)
+const selectedLayoutMeta = computed(() => INVITATION_PAGE_LAYOUT_MAP[printLayout.value])
 
 async function handlePrint(mode: 'generic' | 'personalized' | 'attendance'): Promise<void> {
   printMode.value = mode
   isPrinting.value = true
   await nextTick()
-  printPage()
+  printWithPageSize('A4 portrait', '8mm')
   window.addEventListener('afterprint', () => { isPrinting.value = false }, { once: true })
 }
 </script>
 
 <template>
-  <div class="min-h-screen bg-ink-50 pb-20 print:bg-white sm:pb-16 dark:bg-ink-950">
+  <div class="min-h-screen bg-ink-50 pb-20 print:min-h-0 print:bg-white print:pb-0 sm:pb-16 dark:bg-ink-950 print:dark:bg-white">
     <div class="print:hidden">
       <AppHeader />
     </div>
 
-    <div v-if="isLoading" class="p-10 text-center text-ink-400 dark:text-ink-500">در حال بارگذاری...</div>
-    <div v-else-if="!invitation" class="flex min-h-60vh flex-col items-center justify-center gap-4 px-4 text-center">
+    <div v-if="isLoading" class="p-10 text-center text-ink-400 dark:text-ink-500 print:hidden">در حال بارگذاری...</div>
+    <div v-else-if="!invitation" class="flex min-h-60vh flex-col items-center justify-center gap-4 px-4 text-center print:hidden">
       <p class="text-ink-600 dark:text-ink-300">این دعوت‌نامه یافت نشد.</p>
       <RouterLink to="/invitations" class="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white">بازگشت به فهرست دعوت‌نامه‌ها</RouterLink>
     </div>
 
-    <div v-else class="mx-auto max-w-5xl px-4 pt-8 sm:px-6">
+    <div v-else class="mx-auto max-w-5xl px-4 pt-8 print:max-w-none print:px-0 print:pt-0 sm:px-6">
       <div class="print:hidden">
         <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -369,12 +374,32 @@ async function handlePrint(mode: 'generic' | 'personalized' | 'attendance'): Pro
                   v-for="key in INVITATION_THEME_KEYS"
                   :key="key"
                   type="button"
-                  class="rounded-lg border-2 p-2 text-center text-11px font-medium transition"
-                  :class="invitation.theme === key ? 'border-brand-500' : 'border-ink-200 dark:border-ink-700'"
+                  class="rounded-lg border-2 p-2 text-center text-[11px] font-medium transition"
+                  :class="invitation.theme === key ? 'border-brand-500 bg-brand-50/40 dark:bg-brand-900/10' : 'border-ink-200 dark:border-ink-700'"
                   @click="invitation.theme = key"
                 >
-                  <span class="mb-1 block h-4 rounded" :style="{ background: INVITATION_THEMES[key].accent }"></span>
+                  <span
+                    class="mb-1 flex h-4 overflow-hidden rounded"
+                    :style="{ border: `1px solid ${INVITATION_THEMES[key].accent}` }"
+                  >
+                    <span class="flex-1" :style="{ background: INVITATION_THEMES[key].accent }"></span>
+                    <span class="w-3" :style="{ background: INVITATION_THEMES[key].secondary }"></span>
+                  </span>
                   <span class="text-ink-700 dark:text-ink-200">{{ INVITATION_THEMES[key].label }}</span>
+                </button>
+              </div>
+
+              <p class="mb-2 mt-4 text-xs font-medium text-ink-600 dark:text-ink-300">تزیین و حاشیه (گل و طرح)</p>
+              <div class="flex flex-wrap gap-1.5">
+                <button
+                  v-for="orn in INVITATION_ORNAMENTS"
+                  :key="orn"
+                  type="button"
+                  class="rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition"
+                  :class="(invitation.ornament ?? 'auto') === orn ? 'border-brand-400 bg-brand-50 text-brand-700 dark:bg-brand-900/20 dark:text-brand-300' : 'border-ink-200 text-ink-600 dark:border-ink-700 dark:text-ink-300'"
+                  @click="invitation.ornament = orn"
+                >
+                  {{ INVITATION_ORNAMENT_LABELS[orn] }}
                 </button>
               </div>
             </div>
@@ -384,18 +409,22 @@ async function handlePrint(mode: 'generic' | 'personalized' | 'attendance'): Pro
           <div class="space-y-4">
             <div class="sticky top-16 rounded-2xl border border-ink-100 bg-ink-100 p-3 dark:border-ink-800 dark:bg-ink-800">
               <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <p class="text-11px font-medium text-ink-500 dark:text-ink-400">پیش‌نمایش (همین چیزی که چاپ می‌شود)</p>
+                <p class="text-[11px] font-medium text-ink-500 dark:text-ink-400">
+                  پیش‌نمایش ({{ selectedLayoutMeta.shortLabel }})
+                </p>
                 <select
                   v-if="invitation.recipients.length"
                   v-model="previewRecipientId"
-                  class="rounded-lg border border-ink-200 bg-white px-2 py-1 text-11px text-ink-800 dark:border-ink-700 dark:bg-ink-900 dark:text-ink-200"
+                  class="rounded-lg border border-ink-200 bg-white px-2 py-1 text-[11px] text-ink-800 dark:border-ink-700 dark:bg-ink-900 dark:text-ink-200"
                 >
                   <option value="">اولین مدعو</option>
                   <option v-for="r in invitation.recipients" :key="r.id" :value="r.id">{{ r.name }}</option>
                 </select>
               </div>
               <div class="max-h-[80vh] overflow-y-auto rounded-xl">
-                <InvitationCard :invitation="invitation" :recipient="previewRecipient" />
+                <div :class="selectedLayoutMeta.cols === 2 ? 'mx-auto max-w-[360px]' : ''">
+                  <InvitationCard :invitation="invitation" :recipient="previewRecipient" :layout="printLayout" />
+                </div>
               </div>
             </div>
           </div>
@@ -405,33 +434,53 @@ async function handlePrint(mode: 'generic' | 'personalized' | 'attendance'): Pro
           <RecipientsPanel v-model="invitation.recipients" :audience="invitation.audience" :target-grades="invitation.targetGrades" />
         </div>
 
-        <!-- عملیات -->
+        <!-- تنظیم چیدمان چاپ -->
         <div class="mt-4 rounded-2xl border border-ink-100 bg-white p-5 dark:border-ink-800 dark:bg-ink-900">
-          <p class="mb-3 text-sm font-semibold text-ink-800 dark:text-ink-200">چاپ / خروجی PDF</p>
-          <div class="mb-3 flex flex-wrap items-center gap-2 text-xs">
-            <span class="text-ink-500 dark:text-ink-400">چیدمان دعوت‌نامه‌های شخصی:</span>
-            <button type="button" class="rounded-lg border px-3 py-1.5" :class="printLayout === 'full' ? 'border-brand-300 bg-brand-50 text-brand-700 dark:bg-brand-900/10 dark:text-brand-300' : 'border-ink-200 text-ink-600 dark:border-ink-700 dark:text-ink-300'" @click="printLayout = 'full'">
-              یکی در هر A4
-            </button>
-            <button type="button" class="rounded-lg border px-3 py-1.5" :class="printLayout === 'half' ? 'border-brand-300 bg-brand-50 text-brand-700 dark:bg-brand-900/10 dark:text-brand-300' : 'border-ink-200 text-ink-600 dark:border-ink-700 dark:text-ink-300'" @click="printLayout = 'half'">
-              دو تا در هر A4 (صرفه‌جویی کاغذ)
+          <p class="mb-3 text-sm font-semibold text-ink-800 dark:text-ink-200">چیدمان در برگه (A4)</p>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <button
+              v-for="opt in INVITATION_PAGE_LAYOUTS"
+              :key="opt.value"
+              type="button"
+              class="rounded-lg border px-3 py-2 font-medium transition"
+              :class="printLayout === opt.value ? 'border-brand-400 bg-brand-50 text-brand-700 dark:bg-brand-900/20 dark:text-brand-300' : 'border-ink-200 text-ink-600 hover:border-ink-300 dark:border-ink-700 dark:text-ink-300'"
+              @click="printLayout = opt.value"
+            >
+              {{ opt.label }}
             </button>
           </div>
+          <p class="mt-2 text-[11px] text-ink-500 dark:text-ink-400">
+            با افزایش تعداد کارت در هر برگه، فاصله و اندازه‌ی متن‌ها به‌صورت متعادل تنظیم می‌شود تا همه‌چیز در یک صفحه جا بگیرد و خوانا بماند.
+          </p>
+        </div>
+
+        <!-- بخش خروجی -->
+        <div class="mt-4 rounded-2xl border border-ink-100 bg-white p-5 dark:border-ink-800 dark:bg-ink-900">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <p class="text-sm font-semibold text-ink-800 dark:text-ink-200">خروجی</p>
+            <span class="rounded-full bg-ink-100 px-2.5 py-0.5 text-[11px] font-medium text-ink-600 dark:bg-ink-800 dark:text-ink-300">
+              چیدمان انتخاب‌شده: {{ selectedLayoutMeta.shortLabel }}
+            </span>
+          </div>
           <div class="flex flex-wrap gap-2">
-            <button type="button" class="rounded-xl border border-ink-200 px-4 py-2 text-xs font-medium text-ink-700 dark:border-ink-700 dark:text-ink-200" @click="handlePrint('generic')">
-              PDF دعوت‌نامه عمومی (یک برگ)
+            <button
+              type="button"
+              class="rounded-xl border border-ink-200 px-4 py-2 text-xs font-medium text-ink-700 hover:border-brand-300 hover:text-brand-700 dark:border-ink-700 dark:text-ink-200"
+              @click="handlePrint('generic')"
+            >
+              خروجی PDF دعوت‌نامه عمومی ({{ selectedLayoutMeta.perPage }} عدد در برگه)
             </button>
             <button
               type="button"
-              class="rounded-xl border border-ink-200 px-4 py-2 text-xs font-medium text-ink-700 disabled:opacity-40 dark:border-ink-700 dark:text-ink-200"
+              class="rounded-xl border border-ink-200 px-4 py-2 text-xs font-medium text-ink-700 hover:border-brand-300 hover:text-brand-700 disabled:opacity-40 dark:border-ink-700 dark:text-ink-200"
               :disabled="!invitation.recipients.length"
               @click="handlePrint('personalized')"
             >
-              PDF دعوت‌نامه‌ی شخصی برای همه مدعوین ({{ invitation.recipients.length }})
+              خروجی PDF دعوت‌نامه‌ی شخصی ({{ invitation.recipients.length }} مدعو)
             </button>
             <button
               type="button"
-              class="rounded-xl border border-ink-200 px-4 py-2 text-xs font-medium text-ink-700 disabled:opacity-40 dark:border-ink-700 dark:text-ink-200"
+              class="rounded-xl border border-ink-200 px-4 py-2 text-xs font-medium text-ink-700 hover:border-brand-300 hover:text-brand-700 disabled:opacity-40 dark:border-ink-700 dark:text-ink-200"
               :disabled="!invitation.recipients.length"
               @click="handlePrint('attendance')"
             >

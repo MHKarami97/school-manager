@@ -1,4 +1,5 @@
-import type { Invitation, InvitationRecipient, Student, Teacher } from '../types'
+import type { Invitation, InvitationPageLayout, InvitationRecipient, Student, Teacher } from '../types'
+import { INVITATION_PAGE_LAYOUT_MAP } from '../config/invitation.config'
 import { gradeLabel } from '../config/levels.config'
 import { formatTeacherName } from './teacher-format'
 import { isoStringToJalaali, formatJalaaliDate } from './jalaali'
@@ -150,4 +151,26 @@ export function isRsvpOverdue(invitation: Invitation): boolean {
 
 export function isUpcoming(invitation: Invitation): boolean {
   return !!invitation.eventDate && invitation.eventDate >= todayIsoString() && invitation.status !== 'closed'
+}
+
+/**
+ * کارت‌های چاپ را بر اساس نوع خروجی (عمومی یا شخصی) و تعداد در هر برگه (۱ تا ۸) صفحه‌بندی می‌کند.
+ * در حالت عمومی، کارت به تعداد ظرفیت برگه تکرار می‌شود تا یک برگه کامل برای برش آماده شود.
+ */
+export function buildInvitationPrintPages(
+  recipients: InvitationRecipient[],
+  mode: 'generic' | 'personalized',
+  layout: InvitationPageLayout,
+): (InvitationRecipient | null)[][] {
+  const perPage = (INVITATION_PAGE_LAYOUT_MAP[layout] ?? INVITATION_PAGE_LAYOUT_MAP.full).perPage
+  const cards: (InvitationRecipient | null)[] =
+    mode === 'personalized' && recipients.length > 0
+      ? recipients
+      : Array.from({ length: perPage }, () => null)
+
+  const pages: (InvitationRecipient | null)[][] = []
+  for (let i = 0; i < cards.length; i += perPage) {
+    pages.push(cards.slice(i, i + perPage))
+  }
+  return pages
 }

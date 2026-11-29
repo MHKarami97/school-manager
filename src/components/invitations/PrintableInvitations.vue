@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { Invitation, InvitationPageLayout, InvitationRecipient } from '../../types'
-import { RSVP_STATUS_LABELS } from '../../config/invitation.config'
+import { INVITATION_PAGE_LAYOUT_MAP, RSVP_STATUS_LABELS } from '../../config/invitation.config'
 import { gradeLabel } from '../../config/levels.config'
-import { eventDateLabel, rsvpSummary } from '../../utils/invitation-helpers'
+import { buildInvitationPrintPages, eventDateLabel, rsvpSummary } from '../../utils/invitation-helpers'
 import InvitationCard from './InvitationCard.vue'
 
 const props = defineProps<{
@@ -12,20 +12,50 @@ const props = defineProps<{
   layout: InvitationPageLayout
 }>()
 
-const cards = computed<(InvitationRecipient | null)[]>(() => {
-  if (props.mode === 'personalized' && props.invitation.recipients.length) return props.invitation.recipients
-  return [null]
-})
+const layoutMeta = computed(() => INVITATION_PAGE_LAYOUT_MAP[props.layout] ?? INVITATION_PAGE_LAYOUT_MAP.full)
+const perPage = computed(() => layoutMeta.value.perPage)
 
-const perPage = computed(() => (props.mode === 'personalized' && props.layout === 'half' ? 2 : 1))
+const pages = computed(() =>
+  props.mode === 'attendance'
+    ? []
+    : buildInvitationPrintPages(props.invitation.recipients, props.mode, props.layout),
+)
 
-const pages = computed(() => {
-  const result: (InvitationRecipient | null)[][] = []
-  for (let i = 0; i < cards.value.length; i += perPage.value) {
-    result.push(cards.value.slice(i, i + perPage.value))
+function cellStyle(index: number): Record<string, string> {
+  if (perPage.value === 1) {
+    return { height: 'auto' }
   }
-  return result
-})
+  const cols = layoutMeta.value.cols
+  const rows = layoutMeta.value.rows
+  const colIdx = index % cols
+  const rowIdx = Math.floor(index / cols)
+
+  const style: Record<string, string> = {
+    height: '100%',
+    boxSizing: 'border-box',
+    overflow: 'hidden',
+  }
+
+  // در چیدمان راست‌به‌چپ (dir="rtl") ستون ۰ در سمت راست و ستون ۱ در سمت چپ است
+  if (cols === 2) {
+    if (colIdx === 0) {
+      style.paddingLeft = '2mm'
+      style.borderLeft = '1px dashed #cbd5e1'
+    } else {
+      style.paddingRight = '2mm'
+    }
+  }
+
+  if (rowIdx < rows - 1) {
+    style.paddingBottom = '2mm'
+    style.borderBottom = '1px dashed #cbd5e1'
+  }
+  if (rowIdx > 0) {
+    style.paddingTop = '2mm'
+  }
+
+  return style
+}
 
 const summary = computed(() => rsvpSummary(props.invitation.recipients))
 const printDate = new Date().toLocaleDateString('fa-IR', { year: 'numeric', month: 'long', day: 'numeric' })
@@ -38,16 +68,16 @@ const printDate = new Date().toLocaleDateString('fa-IR', { year: 'numeric', mont
       <div class="mb-3 flex items-center justify-between border-b-2 border-ink-800 pb-2">
         <div>
           <h1 class="text-base font-bold">لیست حضور و امضا - {{ invitation.title }}</h1>
-          <p class="text-11px text-ink-600">
+          <p class="text-[11px] text-ink-600">
             {{ eventDateLabel(invitation.eventDate) }} {{ invitation.eventTime }} - {{ invitation.location || '—' }}
           </p>
         </div>
-        <p class="text-11px text-ink-500">{{ printDate }}</p>
+        <p class="text-[11px] text-ink-500">{{ printDate }}</p>
       </div>
-      <p class="mb-2 text-11px text-ink-600">
+      <p class="mb-2 text-[11px] text-ink-600">
         مدعوین: {{ summary.total }} - تأییدشده: {{ summary.attending }} - همراهان: {{ summary.guests }} - در انتظار پاسخ: {{ summary.pending }}
       </p>
-      <table class="w-full border-collapse text-11px">
+      <table class="w-full border-collapse text-[11px]">
         <thead>
           <tr>
             <th class="w-10 border border-ink-400 bg-ink-100 p-1.5">#</th>
@@ -72,7 +102,7 @@ const printDate = new Date().toLocaleDateString('fa-IR', { year: 'numeric', mont
           </tr>
         </tbody>
       </table>
-      <p class="mt-3 text-10px text-ink-400">school.mhkarami97.ir</p>
+      <p class="mt-3 text-[10px] text-ink-400">school.mhkarami97.ir</p>
     </div>
 
     <!-- دعوت‌نامه‌ها -->
@@ -83,20 +113,20 @@ const printDate = new Date().toLocaleDateString('fa-IR', { year: 'numeric', mont
         :style="{
           breakAfter: pageIndex < pages.length - 1 ? 'page' : 'auto',
           pageBreakAfter: pageIndex < pages.length - 1 ? 'always' : 'auto',
-          height: perPage === 2 ? '275mm' : 'auto',
+          breakInside: 'avoid',
+          display: perPage > 1 ? 'grid' : 'block',
+          gridTemplateColumns: perPage > 1 ? (layoutMeta.cols === 2 ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)') : undefined,
+          gridTemplateRows: perPage > 1 ? `repeat(${layoutMeta.rows}, ${layoutMeta.cellHeightMm}mm)` : undefined,
+          width: '100%',
+          height: perPage > 1 ? `${layoutMeta.rows * layoutMeta.cellHeightMm}mm` : 'auto',
         }"
       >
         <div
           v-for="(recipient, index) in page"
-          :key="recipient ? recipient.id : 'generic'"
-          :style="{
-            height: perPage === 2 ? '136mm' : 'auto',
-            overflow: 'hidden',
-            marginBottom: perPage === 2 && index === 0 ? '3mm' : '0',
-            borderBottom: perPage === 2 && index === 0 ? '1px dashed #b3bac8' : 'none',
-          }"
+          :key="recipient ? recipient.id : `generic-${pageIndex}-${index}`"
+          :style="cellStyle(index)"
         >
-          <InvitationCard :invitation="invitation" :recipient="recipient" :compact="perPage === 2" />
+          <InvitationCard :invitation="invitation" :recipient="recipient" :layout="layout" />
         </div>
       </div>
     </template>
@@ -106,8 +136,8 @@ const printDate = new Date().toLocaleDateString('fa-IR', { year: 'numeric', mont
 <style>
 @media print {
   @page {
-    size: A4;
-    margin: 10mm;
+    size: A4 portrait;
+    margin: 8mm;
   }
 }
 </style>
