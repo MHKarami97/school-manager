@@ -188,18 +188,19 @@ function scrollToFeatures(): void {
         <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-20">
           <div class="mx-auto max-w-3xl text-center">
             <!-- برچسب بالایی هیرو -->
-            <div class="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white/80 px-3.5 py-1 text-xs font-semibold text-brand-700 shadow-xs backdrop-blur dark:border-brand-500/30 dark:bg-ink-900/80 dark:text-brand-300">
-              <span class="flex h-2 w-2 rounded-full bg-brand-600"></span>
-              سامانه جامع و یکپارچه آموزشگاهی مدیریار
+            <div class="inline-flex items-center gap-2 rounded-full border border-ink-200/90 bg-white/90 px-4 py-1.5 text-xs font-semibold text-ink-700 shadow-xs backdrop-blur dark:border-ink-700/80 dark:bg-ink-900/85 dark:text-ink-200">
+              <span class="flex h-2 w-2 rounded-full bg-brand-600 dark:bg-brand-400"></span>
+              مدیریار • دستیار روزمره مدرسه
             </div>
 
             <!-- تیتر اصلی -->
-            <h1 class="mt-6 text-3xl font-black tracking-tight text-ink-900 sm:text-5xl dark:text-white">
-              مدیریت هوشمند مدرسه و یادگیری تعاملی دانش‌آموزان
+            <h1 class="mt-6 text-3xl font-black leading-tight tracking-tight text-ink-900 sm:text-5xl dark:text-white">
+              از برنامه هفتگی تا کلاس درس؛
+              <span class="mt-1 block text-brand-600 dark:text-brand-400">همه کارهای مدرسه در یک جا</span>
             </h1>
 
             <p class="mt-5 text-sm leading-7 text-ink-600 sm:text-base sm:leading-8 dark:text-ink-300">
-              ابزارهای جامع و کاربردی برای مدیران، معلمان و اولیا، در کنار آزمایشگاه مجازی و بازی‌های درسی برای دانش‌آموزان؛ با امکان برنامه‌ریزی هفتگی، چارت تدریس، گروه‌بندی عادلانه، حضور و غیاب و سرویس مدارس.
+              چیدمان برنامه هفتگی، حضور و غیاب، طرح درس و آزمون‌ساز برای مدیران و معلمان؛ در کنار آزمایشگاه علوم و بازی‌های درسی برای دانش‌آموزان و همراهی اولیا — مستقیم در مرورگر و بدون نیاز به نصب.
             </p>
 
             <!-- دکمه‌های اقدام سریع هیرو -->
@@ -229,50 +230,81 @@ function scrollToFeatures(): void {
                 to="/games"
                 class="flex w-full items-center justify-center gap-2 rounded-xl border border-purple-500/40 bg-purple-50 px-6 py-3.5 text-center text-sm font-semibold text-purple-800 transition hover:bg-purple-100 sm:w-auto dark:border-purple-500/30 dark:bg-purple-950/40 dark:text-purple-300 dark:hover:bg-purple-900/50"
               >
-                <span>🎮</span>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="h-4 w-4 text-purple-600 dark:text-purple-400">
+                  <rect x="3" y="7" width="18" height="11" rx="5.5" stroke="currentColor" stroke-width="1.8" />
+                  <path d="M8.5 10.5V14.5M6.5 12.5H10.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                  <circle cx="15.5" cy="11.5" r="1" fill="currentColor" />
+                  <circle cx="17.5" cy="13.5" r="1" fill="currentColor" />
+                </svg>
                 <span>باشگاه بازی‌های دانایی</span>
               </RouterLink>
             </div>
 
             <!-- شاخص‌های اعتماد هیرو -->
-            <div class="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 text-right">
-              <div class="flex items-center gap-2.5 rounded-xl border border-ink-100 bg-white/70 p-3 shadow-xs dark:border-ink-800/80 dark:bg-ink-900/60">
-                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400">
-                  🔒
-                </span>
-                <div>
-                  <h4 class="text-xs font-bold text-ink-800 dark:text-ink-200">حفظ حریم خصوصی</h4>
-                  <p class="text-10px text-ink-400">امنیت کامل اطلاعات مدرسه</p>
+            <div class="mt-10 grid grid-cols-1 gap-3 text-right sm:grid-cols-2 lg:grid-cols-4 sm:gap-3.5">
+              <!-- ۱. حفظ حریم خصوصی -->
+              <div class="group relative overflow-hidden rounded-2xl border border-emerald-200/70 bg-white/90 p-3.5 shadow-xs backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md dark:border-emerald-900/50 dark:bg-ink-900/80 dark:hover:border-emerald-700/70">
+                <div class="flex items-center gap-3">
+                  <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/70 transition-transform duration-200 group-hover:scale-105 dark:bg-emerald-500/10 dark:text-emerald-400 dark:ring-emerald-500/20">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="h-5 w-5">
+                      <path d="M12 3l7 3v5c0 4.97-3.05 9.18-7 10.5C8.05 20.18 5 15.97 5 11V6l7-3z" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                      <path d="M9.5 12.2l1.8 1.8 3.5-3.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <h4 class="text-[13px] font-bold text-ink-900 dark:text-white">حفظ حریم خصوصی</h4>
+                    <p class="mt-0.5 text-[11px] leading-4 text-ink-500 dark:text-ink-400">ذخیره داده‌ها روی دستگاه شما</p>
+                  </div>
                 </div>
               </div>
 
-              <div class="flex items-center gap-2.5 rounded-xl border border-ink-100 bg-white/70 p-3 shadow-xs dark:border-ink-800/80 dark:bg-ink-900/60">
-                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400">
-                  ⚡
-                </span>
-                <div>
-                  <h4 class="text-xs font-bold text-ink-800 dark:text-ink-200">سریع و دردسترس</h4>
-                  <p class="text-10px text-ink-400">عملکرد آنی در تمام شرایط</p>
+              <!-- ۲. سریع و در دسترس -->
+              <div class="group relative overflow-hidden rounded-2xl border border-brand-200/70 bg-white/90 p-3.5 shadow-xs backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md dark:border-brand-900/50 dark:bg-ink-900/80 dark:hover:border-brand-700/70">
+                <div class="flex items-center gap-3">
+                  <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-brand-200/70 transition-transform duration-200 group-hover:scale-105 dark:bg-brand-500/10 dark:text-brand-400 dark:ring-brand-500/20">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="h-5 w-5">
+                      <path d="M13 2L4.5 13.5H11.5L10.5 22L19.5 10.5H12.5L13 2Z" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <h4 class="text-[13px] font-bold text-ink-900 dark:text-white">سریع و بی‌نیاز از نصب</h4>
+                    <p class="mt-0.5 text-[11px] leading-4 text-ink-500 dark:text-ink-400">اجرا روی موبایل، تبلت و رایانه</p>
+                  </div>
                 </div>
               </div>
 
-              <div class="flex items-center gap-2.5 rounded-xl border border-ink-100 bg-white/70 p-3 shadow-xs dark:border-ink-800/80 dark:bg-ink-900/60">
-                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-purple-50 text-purple-600 dark:bg-purple-500/10 dark:text-purple-400">
-                  📚
-                </span>
-                <div>
-                  <h4 class="text-xs font-bold text-ink-800 dark:text-ink-200">۳ دوره تحصیلی</h4>
-                  <p class="text-10px text-ink-400">ابتدایی، متوسطه اول و دوم</p>
+              <!-- ۳. پوشش ۳ دوره تحصیلی -->
+              <div class="group relative overflow-hidden rounded-2xl border border-purple-200/70 bg-white/90 p-3.5 shadow-xs backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-purple-300 hover:shadow-md dark:border-purple-900/50 dark:bg-ink-900/80 dark:hover:border-purple-700/70">
+                <div class="flex items-center gap-3">
+                  <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-600 ring-1 ring-purple-200/70 transition-transform duration-200 group-hover:scale-105 dark:bg-purple-500/10 dark:text-purple-400 dark:ring-purple-500/20">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="h-5 w-5">
+                      <path d="M12 4L3 8.5L12 13L21 8.5L12 4Z" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                      <path d="M6.5 10.5V15.5C6.5 17.2 9 18.8 12 18.8C15 18.8 17.5 17.2 17.5 15.5V10.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                      <path d="M21 9V14.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <h4 class="text-[13px] font-bold text-ink-900 dark:text-white">هر ۳ دوره تحصیلی</h4>
+                    <p class="mt-0.5 text-[11px] leading-4 text-ink-500 dark:text-ink-400">ابتدایی تا متوسطه اول و دوم</p>
+                  </div>
                 </div>
               </div>
 
-              <div class="flex items-center gap-2.5 rounded-xl border border-ink-100 bg-white/70 p-3 shadow-xs dark:border-ink-800/80 dark:bg-ink-900/60">
-                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400">
-                  🎮
-                </span>
-                <div>
-                  <h4 class="text-xs font-bold text-ink-800 dark:text-ink-200">یادگیری تعاملی</h4>
-                  <p class="text-10px text-ink-400">آزمایشگاه و بازی‌های آموزشی</p>
+              <!-- ۴. آزمایشگاه و بازی درسی -->
+              <div class="group relative overflow-hidden rounded-2xl border border-amber-200/70 bg-white/90 p-3.5 shadow-xs backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-300 hover:shadow-md dark:border-amber-900/50 dark:bg-ink-900/80 dark:hover:border-amber-700/70">
+                <div class="flex items-center gap-3">
+                  <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 ring-1 ring-amber-200/70 transition-transform duration-200 group-hover:scale-105 dark:bg-amber-500/10 dark:text-amber-400 dark:ring-amber-500/20">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="h-5 w-5">
+                      <rect x="3" y="7" width="18" height="11" rx="5.5" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.8" />
+                      <path d="M8.5 10.5V14.5M6.5 12.5H10.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                      <circle cx="15.5" cy="11.5" r="1" fill="currentColor" />
+                      <circle cx="17.5" cy="13.5" r="1" fill="currentColor" />
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <h4 class="text-[13px] font-bold text-ink-900 dark:text-white">آزمایشگاه و بازی درسی</h4>
+                    <p class="mt-0.5 text-[11px] leading-4 text-ink-500 dark:text-ink-400">تمرین و شبیه‌ساز علوم در کنار درس</p>
+                  </div>
                 </div>
               </div>
             </div>
