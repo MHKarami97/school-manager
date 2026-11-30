@@ -683,15 +683,14 @@ router.afterEach((to) => {
   const twitterDesc = document.querySelector('meta[name="twitter:description"]');
   if (twitterDesc) twitterDesc.setAttribute("content", pageDesc);
 
-  // ۳. به‌روزرسانی تگ Canonical
+  // ۳. حفظ تگ Canonical بدون فرگمنت (#) مطابق استاندارد موتورهای جستجو
   let canonical = document.querySelector('link[rel="canonical"]');
   if (!canonical) {
     canonical = document.createElement("link");
     canonical.setAttribute("rel", "canonical");
     document.head.appendChild(canonical);
   }
-  const cleanPath = to.path === "/" ? "" : `#${to.path}`;
-  canonical.setAttribute("href", `https://school.mhkarami97.ir/${cleanPath}`);
+  canonical.setAttribute("href", "https://school.mhkarami97.ir/");
 });
 
 export default router;

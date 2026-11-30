@@ -28,6 +28,7 @@
   <meta property="og:url" content="https://school.mhkarami97.ir/" />
   <meta property="og:image" content="https://school.mhkarami97.ir/icons/icon-512.png" />
   <meta property="og:image:secure_url" content="https://school.mhkarami97.ir/icons/icon-512.png" />
+  <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="512" />
   <meta property="og:image:height" content="512" />
   <meta property="og:image:alt" content="سامانه جامع مدیریت و برنامه‌ریزی هوشمند مدارس مدیریار" />
@@ -37,6 +38,7 @@
   <meta name="twitter:title" content="مدیریار | سامانه جامع مدیریت و برنامه‌ریزی هوشمند مدارس" />
   <meta name="twitter:description" content="برنامه هفتگی مدارس، طرح درس آماده تمام پایه‌ها، بانک ۱۸,۷۰۰+ سوال و آزمون‌ساز آنلاین، حضور و غیاب هوشمند و آزمایشگاه مجازی علوم." />
   <meta name="twitter:image" content="https://school.mhkarami97.ir/icons/icon-512.png" />
+  <meta name="twitter:image:alt" content="سامانه جامع مدیریت و برنامه‌ریزی هوشمند مدارس مدیریار" />
 
   <!-- فونت وزیرمتن -->
   <link href="/fonts/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
@@ -47,6 +49,23 @@
     "@context": "https://schema.org",
     "@graph": [
       {
+        "@type": "Person",
+        "@id": "https://mhkarami97.ir/#person",
+        "name": "Mohammad Hossein Karami",
+        "alternateName": "محمدحسین کرمی",
+        "url": "https://mhkarami97.ir/"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://school.mhkarami97.ir/#website",
+        "url": "https://school.mhkarami97.ir/",
+        "name": "مدیریار",
+        "inLanguage": "fa",
+        "publisher": {
+          "@id": "https://mhkarami97.ir/#person"
+        }
+      },
+      {
         "@type": "WebApplication",
         "@id": "https://school.mhkarami97.ir/#webapp",
         "name": "مدیریار | سامانه جامع مدیریت هوشمند مدارس",
@@ -56,6 +75,12 @@
         "operatingSystem": "Web, Android, iOS, Windows, macOS, Linux (PWA)",
         "inLanguage": "fa",
         "description": "سامانه یکپارچه و هوشمند برای مدارس ابتدایی، متوسطه اول و دوم شامل چیدمان برنامه هفتگی، بانک ۳۴۰+ طرح درس آماده، بانک ۱۸,۷۰۰+ سوال و آزمون‌ساز آنلاین، حضور و غیاب، گروه‌بندی دانش‌آموزان و آزمایشگاه مجازی علوم.",
+        "author": {
+          "@id": "https://mhkarami97.ir/#person"
+        },
+        "creator": {
+          "@id": "https://mhkarami97.ir/#person"
+        },
         "offers": {
           "@type": "Offer",
           "price": "0",
